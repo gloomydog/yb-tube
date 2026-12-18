@@ -1,0 +1,27 @@
+[package]
+name = "yb-tube"
+version = "0.1.0"
+edition = "2021"
+description = "A lightweight YouTube and bilibili TUI for Linux: search, thumbnails, mpv playback and mp3/mp4 downloads"
+license = "MIT"
+repository = "https://github.com/gloomydog/yb-tube"
+readme = "README.md"
+keywords = ["youtube", "bilibili", "tui", "mpv", "yt-dlp"]
+categories = ["command-line-utilities", "multimedia"]
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+serde_json = "1"
+anyhow = "1"
+unicode-width = "0.2"
+landlock = "0.4"
+png = "0.18.1"
+base64 = "0.23.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
