@@ -18,8 +18,29 @@ pub fn is_bvid(s: &str) -> bool {
     s.len() == 12 && s.starts_with("BV") && s.bytes().all(|b| b.is_ascii_alphanumeric())
 }
 
+/// `/en/video/…` のような言語付きパスを `/video/…` に直す。bilibili 以外はそのまま。
+/// yt-dlp も言語付きパスを認識しないので、yt-dlp に渡す前にも使う
+pub fn normalize_url(url: &str) -> String {
+    let split = url.split_once("://").and_then(|(scheme, rest)| {
+        let (host, path) = rest.split_once('/')?;
+        matches!(host, "www.bilibili.com" | "m.bilibili.com" | "bilibili.com").then_some((scheme, host, path))
+    });
+    let Some((scheme, host, path)) = split else { return url.to_string() };
+    match path.split_once('/') {
+        Some((lang, rest))
+            if rest.starts_with("video/")
+                && (2..=5).contains(&lang.len())
+                && lang.bytes().all(|b| b.is_ascii_alphabetic() || b == b'-') =>
+        {
+            format!("{scheme}://{host}/{rest}")
+        }
+        _ => url.to_string(),
+    }
+}
+
 /// 動画 URL から BV 番号を取り出す (2番目以降のパート指定は yt-dlp に任せる)
 pub fn video_id(url: &str) -> Option<String> {
+    let url = normalize_url(url);
     let rest = url.split_once("://")?.1;
     let (host, path) = rest.split_once('/')?;
     if !matches!(host, "www.bilibili.com" | "m.bilibili.com" | "bilibili.com") {
@@ -259,6 +280,12 @@ mod tests {
         assert_eq!(video_id("https://www.bilibili.com/video/BV1XhyNzaEiR?p=1"), id);
         assert_eq!(video_id("https://www.bilibili.com/video/BV1XhyNzaEiR?p=2"), None);
         assert_eq!(video_id("https://space.bilibili.com/123"), None);
+        assert_eq!(video_id("https://www.bilibili.com/en/video/BV1XhyNzaEiR/"), id);
+        assert_eq!(
+            normalize_url("https://www.bilibili.com/en/video/BV1XhyNzaEiR?p=2"),
+            "https://www.bilibili.com/video/BV1XhyNzaEiR?p=2"
+        );
+        assert_eq!(normalize_url("https://www.youtube.com/en/video/x"), "https://www.youtube.com/en/video/x");
     }
 
     #[test]

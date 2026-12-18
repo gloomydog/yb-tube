@@ -52,7 +52,7 @@ pub fn search(site: Site, query: String, n: usize, gen: u64, tx: Sender<Msg>) {
                 .or_else(|| bili::video_id(&query).and_then(|id| bili::video(&id)));
             return send(match video {
                 Some(v) => Ok(vec![v]),
-                None => ytdlp(&query),
+                None => ytdlp(&bili::normalize_url(&query)),
             });
         }
         if site == Site::Bilibili {
