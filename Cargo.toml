@@ -9,6 +9,10 @@ readme = "README.md"
 keywords = ["youtube", "bilibili", "tui", "mpv", "yt-dlp"]
 categories = ["command-line-utilities", "multimedia"]
 
+[features]
+# 既定で sandbox を切ったビルド (YBTUBE_SANDBOX=1 で入れられる)
+sandbox-off = []
+
 [dependencies]
 ratatui = "0.29"
 crossterm = "0.28"

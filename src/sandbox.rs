@@ -1,7 +1,7 @@
 //! Landlock による sandbox。起動直後に yb-tube 自身にかけ、そこから起動する mpv・yt-dlp・chafa・ffmpeg にも引き継がせる。
 //! 動画やサムネを解析する部品が乗っ取られても、読めるのは動かすのに要る場所だけ、
 //! 書けるのは yb-tube の置き場所と保存先だけ、繋げるのは決まったポートだけにする。
-//! `YBTUBE_SANDBOX=0` で切れる。カーネルが対応していなければ、できる範囲でかける (何もできなければ何もしない)。
+//! `YBTUBE_SANDBOX=0` で切れる (`sandbox-off` 機能付きのビルドは既定で切れていて、`YBTUBE_SANDBOX=1` で入る)。カーネルが対応していなければ、できる範囲でかける (何もできなければ何もしない)。
 
 use std::{
     env, fs,
@@ -86,7 +86,13 @@ fn proxy_ports() -> Vec<u16> {
 
 /// 起動直後、スレッドを作る前に呼ぶ (Landlock はかけたスレッドと、その後に作る子にだけ効く)
 pub fn apply() -> Status {
-    if env::var("YBTUBE_SANDBOX").is_ok_and(|v| v == "0") {
+    // `sandbox-off` 機能付きでビルドしたものは既定で切る (`YBTUBE_SANDBOX=1` で入れられる)
+    let on = match env::var("YBTUBE_SANDBOX").as_deref() {
+        Ok("0") => false,
+        Ok("1") => true,
+        _ => !cfg!(feature = "sandbox-off"),
+    };
+    if !on {
         return Status::Off;
     }
     let Some(home) = home() else { return Status::Unsupported };

@@ -108,8 +108,30 @@ Side effects:
 
 - `D` only accepts folders inside the download folders above. To use another one, set `YBTUBE_DOWNLOAD_DIR` (that folder is then allowed) or start with `YBTUBE_SANDBOX=0`.
 - mpv scripts or config that read or write other places may fail.
-- When something is blocked, yb-tube only sees that it failed (for example "Playback failed"). Try `YBTUBE_SANDBOX=0` to tell whether the sandbox is the cause.
+- When something is blocked, yb-tube only sees that it failed (for example "Playback failed"). Try `YBTUBE_SANDBOX=0` to tell whether the sandbox is the cause (see [If videos don't show with the sandbox on](#if-videos-dont-show-with-the-sandbox-on)).
 - On a kernel without Landlock, yb-tube runs unrestricted and says so in the status bar.
+
+### If videos don't show with the sandbox on
+
+On some setups the sandbox stops mpv from opening its window: the status bar says the video is playing, but no window appears. This is known to happen on some systems, for example X11 sessions whose `~/.Xauthority` the sandbox can't read, or a yt-dlp installed with pipx or uv. If it happens to you, turn the sandbox off in either of these ways:
+
+- **Start it with the sandbox off** (no rebuild needed):
+
+  ```sh
+  YBTUBE_SANDBOX=0 yb-tube      # or YBTUBE_SANDBOX=0 ./yb-tube if it isn't in PATH
+  ```
+
+  To make this permanent, add `export YBTUBE_SANDBOX=0` to your shell config (for example `~/.bashrc`).
+
+- **Build it with the sandbox off by default**:
+
+  ```sh
+  cargo install --path . --features sandbox-off
+  ```
+
+  This build runs without the sandbox unless you start it with `YBTUBE_SANDBOX=1`.
+
+Either way, yb-tube then runs with all of your permissions, without the protection described above.
 
 To check what a program can do in the same sandbox, run it through `yb-tube --sandbox-exec`, for example `yb-tube --sandbox-exec cat ~/.ssh/id_ed25519` (fails) or `yb-tube --sandbox-exec sh` for a shell.
 
@@ -144,7 +166,7 @@ The video numbers move by a few tens of MB with how full mpv's buffer is (its ca
 - `YBTUBE_QUALITY=480`: the default quality cap (720 if unset)
 - `YBTUBE_RESULTS=50`: number of search results (30 if unset)
 - `YBTUBE_DOWNLOAD_DIR=~/Music`: where downloads are saved at startup; overrides the folder remembered from `D`, and changing it with `D` overrides this until quit (the XDG download folder, usually `~/Downloads`, if neither is set)
-- `YBTUBE_SANDBOX=0`: turn the sandbox off (see [Security](#security-sandbox))
+- `YBTUBE_SANDBOX=0`: turn the sandbox off; `YBTUBE_SANDBOX=1` turns it on in a `sandbox-off` build (see [Security](#security-sandbox))
 - `YBTUBE_SANDBOX_PORTS=8080,4483`: extra TCP ports the sandbox may connect to
 - `YBTUBE_SITE=bilibili`: start with bilibili selected (YouTube if unset)
 - `YBTUBE_LANG=en` / `ja`: interface language; overrides the choice made with `L` (Japanese if neither is set)
