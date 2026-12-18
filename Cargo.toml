@@ -1,6 +1,6 @@
 [package]
 name = "yb-tube"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "A lightweight YouTube and bilibili TUI for Linux: search, thumbnails, mpv playback and mp3/mp4 downloads"
 license = "MIT"

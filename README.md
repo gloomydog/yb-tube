@@ -17,8 +17,8 @@ sudo pacman -S yt-dlp mpv ffmpeg curl chafa wl-clipboard
 Then either download the prebuilt binary (x86_64 Linux) from [Releases](https://github.com/gloomydog/yb-tube/releases):
 
 ```sh
-tar xzf yb-tube-v0.1.0-x86_64-linux.tar.gz
-install -Dm755 yb-tube-v0.1.0-x86_64-linux/yb-tube ~/.local/bin/yb-tube
+tar xzf yb-tube-v0.1.1-x86_64-linux.tar.gz
+install -Dm755 yb-tube-v0.1.1-x86_64-linux/yb-tube ~/.local/bin/yb-tube
 ```
 
 or build it yourself (needs Rust: `sudo pacman -S rust`):
